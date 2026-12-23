@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#060A12" />
+  <meta name="description" content="完全オフラインで動く青と黒のRPG風習慣トラッカー。行動を記録してレベルアップし、現実のご褒美を解放しよう。" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HABIT QUEST" />
+  <title>HABIT QUEST — RPG習慣トラッカー</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Compact Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-crest" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <path d="M12 2L20 5.5V12C20 17 16.5 20.5 12 22C7.5 20.5 4 17 4 12V5.5L12 2Z" />
+            <path d="M12 6.5V14.5M9.5 12.5H14.5" stroke="#F59E0B" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-name">HABIT QUEST</span>
+      </div>
+
+      <div class="header-actions">
+        <span id="offline-badge" class="offline-badge" title="オフライン動作ステータス">LOCAL</span>
+        <button id="btn-sfx" class="icon-btn" type="button" aria-label="効果音切替" title="効果音切替">
+          <svg id="icon-sfx-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+            <path d="M19 5a10 10 0 0 1 0 14" />
+          </svg>
+          <svg id="icon-sfx-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="設定とバックアップ" title="設定とバックアップ">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="app-main">
+      <!-- TAB 1: HOME -->
+      <section id="tab-home" class="tab-panel is-active" aria-label="ホーム">
+        <!-- Hero RPG Status Card -->
+        <article class="hero-card">
+          <div class="hero-top">
+            <div class="hero-level-wrap">
+              <div class="level-crest">
+                <span class="level-prefix">LV</span>
+                <span id="hero-level" class="level-num">1</span>
+              </div>
+              <div class="hero-identity">
+                <div class="hero-title-row">
+                  <span id="hero-title" class="hero-title">駆け出し冒険者</span>
+                </div>
+                <div class="hero-chips">
+                  <span id="hero-class" class="class-pill">旅立ちの民</span>
+                  <span id="hero-streak" class="streak-pill">🔥 0日</span>
+                  <span id="hero-shields" class="shield-pill" title="休息シールド">🛡️ 0/2</span>
+                </div>
+              </div>
+            </div>
+            <div class="hero-total-xp">
+              <span class="micro-label">累計XP</span>
+              <span id="hero-total-xp" class="mono-num">0</span>
+            </div>
+          </div>
+
+          <div class="xp-bar-block">
+            <div class="xp-bar-meta">
+              <span id="hero-xp-progress-text" class="mono-sm">0 / 100 XP</span>
+              <span id="hero-xp-remaining" class="xp-remain">次Lvまで あと 100 XP</span>
+            </div>
+            <div class="progress-track progress-track--hero">
+              <div id="hero-xp-bar" class="progress-fill progress-fill--hero" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <button id="hero-next-reward" class="next-reward-strip" type="button">
+            <span class="reward-strip-icon" aria-hidden="true">🎁</span>
+            <span id="hero-next-reward-text" class="reward-strip-text">次のご褒美を読み込み中...</span>
+            <span class="reward-strip-chevron" aria-hidden="true">›</span>
+          </button>
+        </article>
+
+        <!-- 4-Stat Mini Grid -->
+        <section class="stats-grid" id="home-stats-grid" aria-label="4つのステータス"></section>
+
+        <!-- Quick Action Header -->
+        <div class="section-bar">
+          <div class="section-bar-left">
+            <h2 class="section-title">クイック記録</h2>
+            <div class="seg-control" role="group" aria-label="記録日">
+              <button id="btn-date-today" class="seg-btn is-active" type="button">今日</button>
+              <button id="btn-date-yesterday" class="seg-btn" type="button">昨日</button>
+            </div>
+          </div>
+          <button id="btn-add-habit" class="ghost-btn" type="button">＋ カスタム</button>
+        </div>
+
+        <p id="target-date-hint" class="date-hint hidden"></p>
+
+        <!-- Habit Cards 2-col Grid -->
+        <div id="habit-grid" class="habit-grid"></div>
+      </section>
+
+      <!-- TAB 2: QUESTS & BADGES -->
+      <section id="tab-quests" class="tab-panel" aria-label="クエストと実績">
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">ストリーク &amp; 休息シールド</h2>
+            <span id="quest-streak-badge" class="pill pill--blue">0日連続</span>
+          </div>
+          <div class="streak-summary-grid">
+            <div class="mini-metric">
+              <span class="micro-label">現在連続</span>
+              <span id="q-current-streak" class="metric-value">0日</span>
+            </div>
+            <div class="mini-metric">
+              <span class="micro-label">最長記録</span>
+              <span id="q-best-streak" class="metric-value">0日</span>
+            </div>
+            <div class="mini-metric">
+              <span class="micro-label">休息シールド</span>
+              <span id="q-shields" class="metric-value metric-value--cyan">0 / 2</span>
+            </div>
+          </div>
+          <div class="xp-bar-block xp-bar-block--compact">
+            <div class="xp-bar-meta">
+              <span class="muted-sm">次のボーナス（+50XP &amp; 🛡️+1）</span>
+              <span id="q-streak-next" class="mono-sm">あと 7日</span>
+            </div>
+            <div class="progress-track">
+              <div id="q-streak-bar" class="progress-fill progress-fill--cyan" style="width: 0%"></div>
+            </div>
+          </div>
+          <p class="card-note">7日連続ごとに +50XP と休息シールドを1枚獲得（最大2枚）。記録できなかった日が1日だけ空いても自動で連続日数を守ります。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">週間クエスト</h2>
+            <span id="q-week-key" class="pill mono-sm">---</span>
+          </div>
+          <div id="weekly-quest-list" class="quest-list"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">実績バッジ</h2>
+            <span id="badge-count-pill" class="pill pill--gold">0 / 0</span>
+          </div>
+          <div id="badge-container" class="badge-groups"></div>
+        </article>
+      </section>
+
+      <!-- TAB 3: REWARDS -->
+      <section id="tab-rewards" class="tab-panel" aria-label="現実のご褒美">
+        <article class="card reward-hero-card">
+          <div class="card-head">
+            <h2 class="card-title">現実のご褒美</h2>
+            <button id="btn-add-reward" class="primary-btn primary-btn--sm" type="button">＋ 追加</button>
+          </div>
+          <div id="reward-next-box" class="reward-next-box"></div>
+        </article>
+
+        <div id="reward-list" class="reward-list"></div>
+      </section>
+
+      <!-- TAB 4: HISTORY & STATS -->
+      <section id="tab-history" class="tab-panel" aria-label="履歴と集計">
+        <!-- Month Calendar -->
+        <article class="card">
+          <div class="cal-head">
+            <button id="btn-cal-prev" class="icon-btn icon-btn--sm" type="button" aria-label="前の月">‹</button>
+            <h2 id="cal-month-label" class="card-title">2026年12月</h2>
+            <button id="btn-cal-next" class="icon-btn icon-btn--sm" type="button" aria-label="次の月">›</button>
+          </div>
+          <div class="cal-weekdays" aria-hidden="true">
+            <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span>
+          </div>
+          <div id="cal-grid" class="cal-grid"></div>
+          <div class="cal-selected-box">
+            <div class="cal-selected-head">
+              <div>
+                <div id="cal-selected-date" class="cal-selected-date">---</div>
+                <div id="cal-selected-summary" class="muted-sm">記録なし</div>
+              </div>
+              <button id="btn-log-on-selected" class="ghost-btn" type="button">＋ この日に記録</button>
+            </div>
+            <div id="cal-selected-logs" class="day-log-list"></div>
+          </div>
+        </article>
+
+        <!-- Period Summary + Radar Chart -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">集計レポート</h2>
+            <div class="seg-control" role="group" aria-label="集計期間">
+              <button class="seg-btn agg-tab is-active" data-period="week" type="button">今週</button>
+              <button class="seg-btn agg-tab" data-period="month" type="button">今月</button>
+              <button class="seg-btn agg-tab" data-period="all" type="button">累計</button>
+            </div>
+          </div>
+          <div class="agg-metrics">
+            <div class="mini-metric">
+              <span class="micro-label">合計XP</span>
+              <span id="agg-total-xp" class="metric-value metric-value--blue">0</span>
+            </div>
+            <div class="mini-metric">
+              <span class="micro-label">行動回数</span>
+              <span id="agg-count" class="metric-value">0回</span>
+            </div>
+            <div class="mini-metric">
+              <span class="micro-label">累計ラン</span>
+              <span id="agg-run-km" class="metric-value metric-value--cyan">0km</span>
+            </div>
+          </div>
+          <div class="radar-wrap" id="radar-container"></div>
+          <div id="agg-stat-bars" class="stat-breakdown"></div>
+        </article>
+
+        <!-- Recent History & Undo -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">日別の履歴</h2>
+            <button id="btn-undo-last" class="danger-ghost-btn" type="button">↶ 直前を取り消す</button>
+          </div>
+          <div id="history-log-list" class="history-groups"></div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Undo Snackbar -->
+    <div id="snackbar" class="snackbar hidden" role="status" aria-live="polite">
+      <div class="snackbar-body">
+        <span id="snackbar-text" class="snackbar-text"></span>
+        <button id="snackbar-undo" class="snackbar-undo hidden" type="button">取り消す</button>
+      </div>
+    </div>
+
+    <!-- Bottom Thumb-Zone Nav -->
+    <nav class="bottom-nav" aria-label="メインナビゲーション">
+      <button class="nav-btn is-active" data-tab="home" type="button">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L20 5.5V12C20 17 16.5 20.5 12 22C7.5 20.5 4 17 4 12V5.5L12 2Z" />
+        </svg>
+        <span>ホーム</span>
+      </button>
+      <button class="nav-btn" data-tab="quests" type="button">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4" />
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
+        <span>クエスト</span>
+      </button>
+      <button class="nav-btn" data-tab="rewards" type="button">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 12 20 22 4 22 4 12" />
+          <rect x="2" y="7" width="20" height="5" />
+          <line x1="12" y1="22" x2="12" y2="7" />
+          <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+          <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+        </svg>
+        <span>ご褒美</span>
+      </button>
+      <button class="nav-btn" data-tab="history" type="button">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        <span>履歴</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: Distance Log Sheet (Running) -->
+  <div id="modal-distance" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dist-modal-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="dist-modal-title" class="sheet-title">🏃 ランニングを記録</h3>
+        <button class="icon-btn icon-btn--sm" data-close="modal-distance" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <p id="dist-date-label" class="muted-sm"></p>
+      <div id="dist-preset-row" class="preset-row"></div>
+      <label class="field">
+        <span class="field-label">距離 (km)</span>
+        <input id="dist-input" class="input mono-input" type="number" inputmode="decimal" step="0.1" min="0.1" max="200" value="5" />
+      </label>
+      <div class="xp-preview-box">
+        <span id="dist-preview-formula" class="muted-sm">基礎10 + 距離25</span>
+        <span id="dist-preview-total" class="xp-preview-total">+35 XP</span>
+      </div>
+      <button id="btn-dist-submit" class="primary-btn primary-btn--full" type="button">記録する</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Log Habit on Selected Date -->
+  <div id="modal-date-log" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="date-log-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="date-log-title" class="sheet-title">この日に記録</h3>
+        <button class="icon-btn icon-btn--sm" data-close="modal-date-log" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <p id="date-log-sub" class="muted-sm"></p>
+      <div id="date-log-list" class="quick-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Custom Habit Add/Edit -->
+  <div id="modal-habit" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="habit-modal-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="habit-modal-title" class="sheet-title">カスタム行動を追加</h3>
+        <button class="icon-btn icon-btn--sm" data-close="modal-habit" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <form id="form-habit" class="form-stack">
+        <input id="habit-edit-id" type="hidden" />
+        <label class="field">
+          <span class="field-label">行動名</span>
+          <input id="habit-name" class="input" type="text" maxlength="24" placeholder="例：サウナ、ストレッチ10分" required />
+        </label>
+        <div class="field">
+          <span class="field-label">アイコン</span>
+          <div id="habit-icon-picker" class="icon-picker"></div>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span class="field-label">ステータス</span>
+            <select id="habit-stat" class="input">
+              <option value="str">筋力</option>
+              <option value="sta">体力</option>
+              <option value="int">知力</option>
+              <option value="life">生活</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">記録タイプ</span>
+            <select id="habit-mode" class="input">
+              <option value="count">1回ごと</option>
+              <option value="distance_km">距離 (km)</option>
+            </select>
+          </label>
+        </div>
+        <div id="habit-xp-count-wrap" class="field">
+          <span class="field-label">獲得XP (1回あたり)</span>
+          <input id="habit-xp" class="input mono-input" type="number" min="1" max="500" value="10" />
+        </div>
+        <div id="habit-xp-km-wrap" class="field-row hidden">
+          <label class="field">
+            <span class="field-label">基礎XP</span>
+            <input id="habit-base-xp" class="input mono-input" type="number" min="0" max="200" value="10" />
+          </label>
+          <label class="field">
+            <span class="field-label">XP / km</span>
+            <input id="habit-per-km-xp" class="input mono-input" type="number" min="1" max="100" value="5" />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-habit-delete" class="danger-ghost-btn hidden" type="button">削除</button>
+          <button class="primary-btn" type="submit">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Reward Add/Edit -->
+  <div id="modal-reward" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reward-modal-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="reward-modal-title" class="sheet-title">現実のご褒美を登録</h3>
+        <button class="icon-btn icon-btn--sm" data-close="modal-reward" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <form id="form-reward" class="form-stack">
+        <input id="reward-edit-id" type="hidden" />
+        <label class="field">
+          <span class="field-label">解放レベル (Lv2〜100)</span>
+          <input id="reward-level" class="input mono-input" type="number" min="2" max="100" value="3" required />
+        </label>
+        <label class="field">
+          <span class="field-label">ご褒美の内容</span>
+          <input id="reward-title" class="input" type="text" maxlength="40" placeholder="例：好きな本を1冊買う" required />
+        </label>
+        <label class="field">
+          <span class="field-label">メモ（任意）</span>
+          <input id="reward-note" class="input" type="text" maxlength="80" placeholder="例：ずっと気になっていたSF小説" />
+        </label>
+        <div class="modal-actions">
+          <button id="btn-reward-delete" class="danger-ghost-btn hidden" type="button">削除</button>
+          <button class="primary-btn" type="submit">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Level Up Celebration -->
+  <div id="modal-levelup" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="levelup-heading">
+    <div class="sheet levelup-sheet">
+      <div class="levelup-eyebrow">LEVEL UP!</div>
+      <div class="levelup-ranks">
+        <span id="lu-prev" class="lu-num">Lv.1</span>
+        <span class="lu-arrow">→</span>
+        <span id="lu-next" class="lu-num lu-num--gold">Lv.2</span>
+      </div>
+      <h3 id="levelup-heading" class="levelup-title">駆け出し冒険者</h3>
+      <div id="lu-title-change" class="lu-box hidden"></div>
+      <div id="lu-rewards-box" class="lu-box lu-box--gold hidden"></div>
+      <button id="btn-levelup-ok" class="primary-btn primary-btn--gold primary-btn--full" type="button">冒険を続ける</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Settings & Backup -->
+  <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="settings-title" class="sheet-title">設定・バックアップ</h3>
+        <button class="icon-btn icon-btn--sm" data-close="modal-settings" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="settings-stack">
+        <label class="toggle-row">
+          <span>効果音（Web Audio）</span>
+          <input id="setting-sfx" type="checkbox" checked />
+        </label>
+        <label class="toggle-row">
+          <span>バイブレーション（Galaxy対応）</span>
+          <input id="setting-haptics" type="checkbox" checked />
+        </label>
+
+        <div class="divider"></div>
+        <h4 class="subhead">オフラインデータ引っ越し（JSON）</h4>
+        <p class="muted-sm">記録は端末内にのみ保存されます。APK化や機種変更時はJSONバックアップでそのまま復元できます。</p>
+        <div class="backup-actions">
+          <button id="btn-export-json" class="primary-btn" type="button">JSONを保存</button>
+          <button id="btn-import-json" class="ghost-btn ghost-btn--border" type="button">JSONを復元</button>
+          <input id="input-import-file" type="file" accept="application/json,.json" class="hidden" />
+        </div>
+
+        <div class="divider"></div>
+        <h4 class="subhead">カスタム行動の管理</h4>
+        <div id="settings-habit-manage" class="manage-list"></div>
+
+        <div class="divider"></div>
+        <button id="btn-reset-data" class="danger-btn" type="button">すべてのデータを初期化</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

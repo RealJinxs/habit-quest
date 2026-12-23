@@ -1,0 +1,32 @@
+{
+  "name": "HABIT QUEST — RPG習慣トラッカー",
+  "short_name": "HABIT QUEST",
+  "description": "完全オフラインで動く青と黒のRPG風習慣トラッカー。行動を記録してレベルアップし、現実のご褒美を解放しよう。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#060A12",
+  "theme_color": "#060A12",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
