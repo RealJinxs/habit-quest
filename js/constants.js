@@ -1,5 +1,5 @@
 export const STORAGE_KEY = 'habit_rpg_v1';
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export const STATS = [
   {
@@ -113,30 +113,8 @@ export const DEFAULT_HABITS = [
     archived: false
   },
   {
-    id: 'english_conv',
-    name: '英会話',
-    icon: '🗣️',
-    stat: 'int',
-    mode: 'count',
-    xp: 10,
-    unitLabel: '1回',
-    isBuiltIn: true,
-    archived: false
-  },
-  {
-    id: 'cooking',
-    name: '自炊',
-    icon: '🍳',
-    stat: 'life',
-    mode: 'count',
-    xp: 10,
-    unitLabel: '1回',
-    isBuiltIn: true,
-    archived: false
-  },
-  {
-    id: 'cleaning',
-    name: '掃除',
+    id: 'housework',
+    name: '自炊・洗濯・掃除',
     icon: '🧹',
     stat: 'life',
     mode: 'count',
@@ -245,10 +223,10 @@ export const BADGE_DEFS = [
   { id: 'med_50', category: '瞑想', label: '不動の心', icon: '🌙', metric: 'meditationCount', target: 50, unit: '回' },
   { id: 'med_100', category: '瞑想', label: '悟りの境地', icon: '🔮', metric: 'meditationCount', target: 100, unit: '回' },
 
-  // English conversation count
-  { id: 'eng_10', category: '英会話', label: '多言語の一歩', icon: '🗣️', metric: 'englishCount', target: 10, unit: '回' },
-  { id: 'eng_50', category: '英会話', label: '異国の旅人', icon: '🧭', metric: 'englishCount', target: 50, unit: '回' },
-  { id: 'eng_100', category: '英会話', label: '言葉の賢者', icon: '📚', metric: 'englishCount', target: 100, unit: '回' },
+  // Research count (research + legacy reading)
+  { id: 'res_10', category: 'リサーチ', label: '探究の芽生え', icon: '🔎', metric: 'researchCount', target: 10, unit: '回' },
+  { id: 'res_50', category: 'リサーチ', label: '知の探索者', icon: '🧭', metric: 'researchCount', target: 50, unit: '回' },
+  { id: 'res_100', category: 'リサーチ', label: '真理の賢者', icon: '📚', metric: 'researchCount', target: 100, unit: '回' },
 
   // Level milestones
   { id: 'lv_3', category: 'レベル', label: 'Lv3 見習い卒業', icon: '🥉', metric: 'level', target: 3, unit: 'Lv' },

@@ -68,9 +68,13 @@ test('Titles match exact thresholds (1,3,5,7,10,15,20,30)', () => {
   assert.equal(TITLES.length, 8);
 });
 
-test('All 10 built-in habits exist with exact XP math', () => {
+test('All 8 symmetric built-in habits (2 per stat) exist with exact XP math', () => {
   const byId = Object.fromEntries(DEFAULT_HABITS.map((h) => [h.id, h]));
-  assert.equal(DEFAULT_HABITS.length, 10);
+  assert.equal(DEFAULT_HABITS.length, 8);
+  assert.equal(DEFAULT_HABITS.filter((h) => h.stat === 'str').length, 2);
+  assert.equal(DEFAULT_HABITS.filter((h) => h.stat === 'sta').length, 2);
+  assert.equal(DEFAULT_HABITS.filter((h) => h.stat === 'int').length, 2);
+  assert.equal(DEFAULT_HABITS.filter((h) => h.stat === 'life').length, 2);
   assert.equal(calcHabitXp(byId.training), 25);
   assert.equal(calcHabitXp(byId.protein), 10);
   assert.equal(byId.protein.stat, 'str');
@@ -81,15 +85,11 @@ test('All 10 built-in habits exist with exact XP math', () => {
   assert.equal(calcHabitXp(byId.stretch), 5);
   assert.equal(calcHabitXp(byId.research), 10);
   assert.equal(calcHabitXp(byId.meditation), 10);
-  assert.equal(calcHabitXp(byId.english_conv), 10);
-  assert.equal(calcHabitXp(byId.cooking), 10);
-  assert.equal(calcHabitXp(byId.cleaning), 10);
+  assert.equal(calcHabitXp(byId.housework), 10);
   assert.equal(calcHabitXp(byId.early_sleep_rise), 15);
-  assert.equal(byId.gym, undefined);
-  assert.equal(byId.home_workout, undefined);
-  assert.equal(byId.reading, undefined);
-  assert.equal(byId.english, undefined);
-  assert.equal(byId.early_rise, undefined);
+  assert.equal(byId.english_conv, undefined);
+  assert.equal(byId.cooking, undefined);
+  assert.equal(byId.cleaning, undefined);
 });
 
 test('Stat levels & dynamic RPG class classification', () => {
@@ -174,14 +174,14 @@ test('computeProgress derives rewards, badges, and aggregates deterministically'
     { id: 'l1', habitId: 'training', stat: 'str', date: '2026-12-23', xp: 25 },
     { id: 'l2', habitId: 'training', stat: 'str', date: '2026-12-23', xp: 25 },
     { id: 'l3', habitId: 'running', stat: 'sta', date: '2026-12-23', xp: 60, distanceKm: 10 },
-    { id: 'l4', habitId: 'english_conv', stat: 'int', date: '2026-12-23', xp: 10 }
+    { id: 'l4', habitId: 'research', stat: 'int', date: '2026-12-23', xp: 10 }
   ];
   const p = computeProgress(state, '2026-12-23');
   assert.equal(p.actionXp, 120);
   assert.equal(p.questBonusXp, 100); // 10km running weekly quest unlocked!
   assert.equal(p.totalXp, 220);
   assert.equal(p.metrics.strengthCount, 2);
-  assert.equal(p.metrics.englishCount, 1);
+  assert.equal(p.metrics.researchCount, 1);
   assert.equal(p.levelInfo.level, 2); // Lv2 at 100, Lv3 at 235
   assert.equal(p.levelInfo.remainingXp, 15);
   assert.equal(p.badges.find((b) => b.id === 'run_10').unlocked, true);
@@ -198,28 +198,28 @@ test('computeProgress derives rewards, badges, and aggregates deterministically'
   assert.ok(DEFAULT_REWARDS.length >= 3);
 });
 
-test('Legacy v1/v2 -> v3 migration updates built-in habits while keeping logs and custom habits', () => {
-  const legacyV2 = JSON.stringify({
-    schemaVersion: 2,
+test('Legacy v3 -> v4 migration updates built-in habits while keeping logs and custom habits', () => {
+  const legacyV3 = JSON.stringify({
+    schemaVersion: 3,
     habits: [
-      { id: 'training', name: 'トレーニング', icon: '🏋️', stat: 'str', mode: 'count', xp: 25, isBuiltIn: true, archived: false },
+      { id: 'cooking', name: '自炊', icon: '🍳', stat: 'life', mode: 'count', xp: 10, isBuiltIn: true, archived: false },
       { id: 'custom_sauna', name: 'サウナ', icon: '🔥', stat: 'life', mode: 'count', xp: 15, isBuiltIn: false, archived: false }
     ],
     rewards: [{ id: 'reward_lv2', level: 2, title: 'カフェ' }],
     claimedRewardIds: ['reward_lv2'],
-    logs: [{ id: 'old1', habitId: 'training', habitName: 'トレーニング', habitIcon: '🏋️', stat: 'str', date: '2026-12-22', xp: 25, createdAt: 1 }]
+    logs: [{ id: 'old1', habitId: 'cooking', habitName: '自炊', habitIcon: '🍳', stat: 'life', date: '2026-12-22', xp: 10, createdAt: 1 }]
   });
-  const res = parseBackupJson(legacyV2);
+  const res = parseBackupJson(legacyV3);
   assert.equal(res.ok, true);
-  assert.equal(res.state.schemaVersion, 3);
+  assert.equal(res.state.schemaVersion, 4);
   assert.equal(res.state.logs.length, 1);
   assert.equal(res.state.claimedRewardIds.includes('reward_lv2'), true);
-  assert.ok(res.state.habits.some((h) => h.id === 'training'));
-  assert.ok(res.state.habits.some((h) => h.id === 'protein'));
+  assert.equal(res.state.habits.filter((h) => h.isBuiltIn).length, 8);
+  assert.ok(res.state.habits.some((h) => h.id === 'housework'));
   assert.ok(res.state.habits.some((h) => h.id === 'research'));
-  assert.ok(res.state.habits.some((h) => h.id === 'english_conv'));
-  assert.ok(res.state.habits.some((h) => h.id === 'early_sleep_rise'));
   assert.ok(res.state.habits.some((h) => h.id === 'custom_sauna'));
+  assert.ok(!res.state.habits.some((h) => h.id === 'english_conv'));
+  assert.ok(!res.state.habits.some((h) => h.id === 'cooking'));
 });
 
 test('JSON backup export/import roundtrip & invalid rejection', () => {

@@ -351,7 +351,7 @@ export function computeProgress(state, todayStr = formatDateLocal()) {
   let runKm = 0;
   let strengthCount = 0;
   let meditationCount = 0;
-  let englishCount = 0;
+  let researchCount = 0;
 
   for (let i = 0; i < logs.length; i += 1) {
     const log = logs[i];
@@ -371,8 +371,8 @@ export function computeProgress(state, todayStr = formatDateLocal()) {
     if (log.habitId === 'meditation') {
       meditationCount += 1;
     }
-    if (log.habitId === 'english_conv' || log.habitId === 'english') {
-      englishCount += 1;
+    if (log.habitId === 'research' || log.habitId === 'reading') {
+      researchCount += 1;
     }
     if (log.date === todayStr) {
       todayCounts[log.habitId] = (todayCounts[log.habitId] || 0) + 1;
@@ -405,7 +405,7 @@ export function computeProgress(state, todayStr = formatDateLocal()) {
     runKm,
     strengthCount,
     meditationCount,
-    englishCount,
+    researchCount,
     level: levelInfo.level,
     bestStreak: streak.bestStreak
   };

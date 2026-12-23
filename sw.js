@@ -1,4 +1,4 @@
-const CACHE_NAME = 'habit-rpg-cache-v4';
+const CACHE_NAME = 'habit-rpg-cache-v5';
 const PRECACHE_URLS = [
   './',
   './index.html',
